@@ -433,21 +433,10 @@ Special recognition to **[Seyede Reyhane Khorashadizade](https://github.com/Seye
 
 **Never use this project as a substitute for professional medical diagnosis or deploy it clinically without appropriate validation, oversight and regulatory approval.**
 
-## 🧭 Roadmap
-
-- [ ] Verify original checkpoint hashes and strict-load compatibility.
-- [ ] Compare actual inference and Grad-CAM results against notebook reference samples.
-- [ ] Validate external patient-level cohorts, calibration and uncertainty.
-- [ ] Profile CPU and GPU latency, memory usage and throughput.
-- [ ] Verify Docker runtime, GPU deployment and accessibility.
-- [ ] Review deployment security before any wider distribution.
-
 ---
 
 <div align="center">
 
 **Research-driven medical imaging · Reproducible inference · Explainable AI**
-
-💀 💀 💀
 
 </div>
