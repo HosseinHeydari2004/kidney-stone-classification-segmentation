@@ -1,467 +1,453 @@
-# Kidney Stone Classification & Segmentation
+<div align="center">
 
-> **An experimental computer-vision research project for kidney CT image classification and kidney-stone region segmentation.**
+# 🩻 Kidney Stone Classification & Segmentation
 
-[![Python](https://img.shields.io/badge/Python-notebook%20environment-blue)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-deep%20learning-ee4c2c)](https://pytorch.org/)
-[![Computer Vision](https://img.shields.io/badge/Domain-Computer%20Vision-6f42c1)](https://en.wikipedia.org/wiki/Computer_vision)
-[![Status](https://img.shields.io/badge/Status-Research%20Prototype-orange)](#limitations)
-[![Medical Disclaimer](https://img.shields.io/badge/Medical-Not%20for%20clinical%20use-red)](#medical-disclaimer)
+### CT Imaging • Deep Learning • Explainable AI
 
-This repository documents two complementary medical-image analysis tasks:
+**From a renal CT image to a class prediction, a stone segmentation mask, and an interpretable Grad-CAM visualization — in one research workbench.**
 
-1. **Image-level classification** of kidney CT images into Cyst, Normal, Stone, and Tumor classes using a fine-tuned ResNet-50.
-2. **Pixel-level segmentation** of kidney-stone regions using a Modified U-Net architecture.
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.6.0-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Torchvision](https://img.shields.io/badge/Torchvision-0.21.0-EE4C2C?style=for-the-badge)](https://pytorch.org/vision/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=111827)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Docker](https://img.shields.io/badge/Docker-CPU%20%2F%20GPU-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-The experiments are documented in the technical reports under [`docs/`](docs/). The repository currently contains documentation and an initial source-code scaffold; the executed notebooks, trained checkpoints, and complete runnable implementation are not included in the current repository snapshot.
+[![Model](https://img.shields.io/badge/Classifier-ResNet--50-0D9488?style=flat-square)](#-model-architecture--preprocessing)
+[![Segmentation](https://img.shields.io/badge/Segmenter-Modified%20U--Net-0D9488?style=flat-square)](#-model-architecture--preprocessing)
+[![Explainability](https://img.shields.io/badge/Explainability-Grad--CAM-7C3AED?style=flat-square)](#-explainable-ai)
+[![CUDA](https://img.shields.io/badge/CUDA-12.4-76B900?style=flat-square&logo=nvidia&logoColor=white)](#-installation--quick-start)
+[![Tests](https://img.shields.io/badge/Recorded%20CPU%20tests-20%20passed-16A34A?style=flat-square)](#-testing--verification)
+[![Skipped](https://img.shields.io/badge/Checkpoint%20tests-2%20skipped-D97706?style=flat-square)](#-testing--verification)
+[![Status](https://img.shields.io/badge/Status-Research%20prototype-475569?style=flat-square)](#-limitations--medical-disclaimer)
 
----
+[Overview](#-overview) · [Demo](#-dashboard) · [Results](#-experimental-results) · [Quick Start](#-installation--quick-start) · [API](#-api-reference) · [Contributors](#-contributors)
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Project Scope](#project-scope)
-- [System Overview](#system-overview)
-- [Classification](#1-image-level-classification)
-- [Segmentation](#2-pixel-level-segmentation)
-- [Datasets](#datasets)
-- [Experimental Results](#experimental-results)
-- [Understanding the Metrics](#understanding-the-metrics)
-- [Repository Structure](#repository-structure)
-- [Documentation](#documentation)
-- [Installation and Reproducibility](#installation-and-reproducibility)
-- [Current Implementation Status](#current-implementation-status)
-- [Limitations](#limitations)
-- [Roadmap](#roadmap)
-- [References and Dataset Sources](#references-and-dataset-sources)
-- [Medical Disclaimer](#medical-disclaimer)
-- [Author](#author)
+</div>
 
 ---
 
-## Overview
+## 🔬 Overview
 
-Medical image classification and semantic segmentation solve different problems and provide different kinds of information.
+A full-stack medical imaging research platform integrating the original trained-model formats, research notebooks, and deterministic preprocessing pipelines for two independent renal CT analysis tasks.
 
-- **Classification** predicts one image-level category. In this project, the classes are Cyst, Normal, Stone, and Tumor.
-- **Segmentation** predicts a binary mask that identifies the annotated kidney-stone region at pixel level.
+| Capability | Model / technique | Output |
+| :--- | :--- | :--- |
+| 🧠 Classification | ResNet-50 | Cyst, Normal, Stone or Tumor; four softmax scores |
+| 🎯 Segmentation | Modified U-Net | Binary kidney-stone mask, contours, bounding boxes and connected regions |
+| 🔍 Explainability | Grad-CAM | Class-specific and segmentation-specific activation maps |
+| 💻 Interactive dashboard | React + TypeScript + Vite | Drag-and-drop upload, inspection and result download |
+| ⚡ Inference API | FastAPI + PyTorch | Local model execution on CPU, CUDA or MPS |
+| 🐳 Deployment | Docker Compose | CPU and NVIDIA GPU configurations |
 
-The project explores both tasks using separate model architectures and experimental workflows. Their outputs can provide complementary information: a class prediction describes the image category, while a segmentation mask describes the spatial extent of the target region.
+> [!IMPORTANT]
+> This is a research and educational prototype, not a medical diagnostic device. Model checkpoints are not included. The application does not fabricate inference results when weights are missing.
 
-The experiments use 2-D, 8-bit grayscale JPEG/CT image representations. They do not operate on original DICOM pixel data or recoverable Hounsfield Units.
+## 🖥️ Dashboard
 
-## Project Scope
+<div align="center">
+  <img src="demo/screenshots/dashboard-no-checkpoints.png" alt="Dark renal CT research dashboard displaying CPU availability and missing model checkpoints" width="100%" />
+  <sub>Actual local application screenshot — dark workspace with both trained checkpoints absent. No artificial medical predictions are displayed.</sub>
+</div>
 
-| Component | Task | Dataset | Model | Framework |
-|---|---|---|---|---|
-| Classification | Four-class image classification | CT Kidney Dataset (Kaggle) | Fine-tuned ResNet-50 | PyTorch / torchvision |
-| Segmentation | Binary kidney-stone segmentation | KSSD2025 | Modified U-Net | PyTorch |
+The custom dark interface provides classification and segmentation workspaces, dedicated Grad-CAM views, probability visualization, mask overlays, region coordinates, checkpoint status, and image-panel downloads. No database or permanent server-side patient image store is required.
 
-These are separate experiments. Although a later notebook performs inference with both checkpoints, the available repository source code does not currently establish a reusable, production-grade integrated application or deployment pipeline.
-
-## System Overview
-
-The following diagram describes the two experimental branches. It is a conceptual view of the documented experiments, not a claim that a production application or shared inference API is implemented.
+## 📐 System architecture
 
 ```mermaid
 flowchart TD
-    A[2-D Kidney CT Image] --> B{Analysis Task}
-    B --> C[Image Classification]
-    B --> D[Kidney-Stone Segmentation]
-    C --> E[Preprocessing<br/>Grayscale, Letterbox, Normalize]
-    E --> F[Pretrained ResNet-50]
-    F --> G[Four Class Scores]
-    G --> H[Cyst / Normal / Stone / Tumor]
-    D --> I[Grayscale Image<br/>512 x 512]
-    I --> J[Modified U-Net]
-    J --> K[Pixel-wise Logits]
-    K --> L[Sigmoid and Threshold]
-    L --> M[Binary Segmentation Mask]
+    A["2D renal CT image"] --> B["Upload validation"]
+    B --> C["Classification preprocessing"]
+    B --> D["Segmentation preprocessing"]
+    C --> E["ResNet-50"]
+    D --> F["Modified U-Net"]
+    E --> G["Softmax scores"]
+    F --> H["Sigmoid + threshold 0.10"]
+    G --> I["Class prediction"]
+    H --> J["Binary mask + regions"]
+    E --> K["Grad-CAM: layer4.2"]
+    F --> L["Grad-CAM: dec1"]
+    I --> M["FastAPI → React dashboard"]
+    J --> M
+    K --> M
+    L --> M
 ```
 
-## 1. Image-Level Classification
-
-### Objective
-
-Predict one of four folder-defined classes for each input kidney CT image:
-
-| Class | Description |
-|---|---|
-| Cyst | Cyst category |
-| Normal | Normal category |
-| Stone | Kidney-stone category |
-| Tumor | Tumor category |
-
-This is a single-label, four-class classification task. The model produces four logits; softmax converts them into class scores, and argmax selects the predicted class.
-
-### Dataset audit
-
-The classification experiment audited **12,441 JPEG images**.
-
-| Class | Images | Share |
-|---|---:|---:|
-| Cyst | 3,708 | 29.80% |
-| Normal | 5,077 | 40.81% |
-| Stone | 1,376 | 11.06% |
-| Tumor | 2,280 | 18.33% |
-| **Total** | **12,441** | **100%** |
-
-The dataset is imbalanced: Normal is the largest class, while Stone is the smallest. The audit also found 77 distinct width-height combinations; 37.9% of images were non-square.
-
-### Data partitioning
-
-The classification notebook used seed 42 and a group-aware split based on exact-duplicate and perceptual-similarity relationships. The groups were kept together across partitions to reduce image-level leakage.
-
-| Split | Cyst | Normal | Stone | Tumor | Total |
-|---|---:|---:|---:|---:|---:|
-| Train | 2,951 | 3,427 | 967 | 1,689 | 9,034 |
-| Validation | 349 | 827 | 311 | 388 | 1,875 |
-| Test | 408 | 823 | 98 | 203 | 1,532 |
-
-**Important:** Patient, subject, study, and series identifiers were not available. Similarity-based grouping is a leakage-reduction measure, not proof of patient-level independence.
-
-### Preprocessing
-
-The documented classification pipeline includes:
-
-- Convert images to 8-bit grayscale.
-- Resize to 512 × 512 using aspect-preserving letterboxing.
-- Center the resized image on a black canvas.
-- Replicate the grayscale channel three times for ResNet-50.
-- Apply ImageNet mean and standard-deviation normalization.
-- Use training-only affine and brightness/contrast augmentation.
-- Keep horizontal flipping disabled by default.
-
-These inputs are rendered 8-bit images, not original DICOM images. The original Hounsfield Units and CT window/level metadata cannot be recovered from these files.
-
-### Model and fine-tuning
-
-The executed configuration and checkpoint metadata identify the model as **pretrained ResNet-50**, with the original fully connected layer replaced by a four-output classifier.
-
-Three fine-tuning strategies were compared:
-
-| Strategy | Trainable components | Trainable parameters |
-|---|---|---:|
-| A | Classifier head only | 8,196 |
-| B | ResNet-50 layer4 + classifier head | 14,972,932 |
-| C | Full network | 23,516,228 |
-
-Strategy B was selected using validation Macro-F1. Its best validation Macro-F1 was 0.9884. The held-out test set was evaluated after model selection.
-
-### Classification test results
-
-| Metric | Result |
-|---|---:|
-| Test images | 1,532 |
-| Accuracy | **98.89%** |
-| Balanced accuracy | 95.66% |
-| Macro precision | 99.00% |
-| Macro recall | 95.66% |
-| Macro-F1 | **0.9712** |
-| Weighted-F1 | 98.85% |
-| Macro one-vs-rest ROC-AUC | 0.9999 |
-| Macro one-vs-rest average precision | 0.9994 |
-
-#### Per-class performance
-
-| Class | Precision | Recall | F1-score | Support |
-|---|---:|---:|---:|---:|
-| Cyst | 0.9600 | 1.0000 | 0.9796 | 408 |
-| Normal | 1.0000 | 1.0000 | 1.0000 | 823 |
-| Stone | 1.0000 | **0.8265** | 0.9050 | 98 |
-| Tumor | 1.0000 | 1.0000 | 1.0000 | 203 |
-
-The model made 17 errors in the held-out test set. All 17 were Stone images predicted as Cyst. No false-positive Stone predictions were recorded.
-
-This is why accuracy alone is insufficient: the overall accuracy is high, but the Stone class recall is lower. In this experiment, 17 of 98 Stone test images were missed.
-
-## 2. Pixel-Level Segmentation
-
-### Objective
-
-Predict a binary mask for the kidney-stone region in a 2-D CT image.
-
-| Mask value | Meaning |
-|---:|---|
-| 0 | Background |
-| 1 | Annotated kidney-stone foreground |
-
-The model accepts a single-channel grayscale image and outputs a single-channel logit map. A sigmoid operation converts logits into foreground probabilities; thresholding produces a binary mask.
-
-### Dataset audit
-
-The dedicated segmentation experiment used the **KSSD2025 Kidney Stone Segmentation Dataset**.
-
-| Audit item | Result |
-|---|---:|
-| Image files found | 838 |
-| Mask files found | 838 |
-| Matched image-mask pairs | 838 |
-| Unmatched images / masks | 0 / 0 |
-| Exact duplicate pairs removed | 7 |
-| Unique pairs retained | **831** |
-| Image resolution | 512 × 512 |
-| Foreground pixel prevalence | 0.06372% |
-
-### Train / validation / test split
-
-After duplicate removal, the 831 unique pairs were partitioned with seed 42 using mask-area-stratified image-level splitting.
-
-| Split | Images | Role |
-|---|---:|---|
-| Train | 581 | Parameter optimization; augmentation enabled |
-| Validation | 125 | Checkpoint selection, scheduling, threshold calibration |
-| Test | 125 | Held-out evaluation |
-| **Total** | **831** | |
-
-### Modified U-Net architecture
-
-The segmentation model is a custom encoder-decoder Modified U-Net implemented in PyTorch.
-
-| Stage | Operation | Output channels |
-|---|---|---:|
-| Input | Grayscale image | 1 |
-| Encoder 1 | Two 3×3 Conv + BatchNorm + ReLU blocks | 16 |
-| Encoder 2 | MaxPool + convolution block | 32 |
-| Encoder 3 | MaxPool + convolution block | 64 |
-| Encoder 4 | MaxPool + convolution block | 128 |
-| Bottleneck | MaxPool + convolution block | 256 |
-| Decoder 4 | Transposed Conv + skip connection + convolution block | 128 |
-| Decoder 3 | Transposed Conv + skip connection + convolution block | 64 |
-| Decoder 2 | Transposed Conv + skip connection + convolution block | 32 |
-| Decoder 1 | Transposed Conv + skip connection + convolution block | 16 |
-| Output | 1×1 convolution | 1 |
-
-Each convolution block contains two 3×3 convolutions, batch normalization, and ReLU. Four max-pooling operations perform downsampling; transposed convolutions and skip connections restore spatial detail during decoding.
-
-**Trainable parameters:** 1,942,289.
-
-### Training configuration
-
-The dedicated segmentation experiment documents the following setup:
-
-| Setting | Value |
-|---|---|
-| Framework | PyTorch |
-| Recorded environment | Google Colab, PyTorch 2.14.1+cu130, CUDA |
-| Input | 1 × 512 × 512 grayscale |
-| Epoch limit | 150 |
-| Batch size | 4 |
-| DataLoader workers | 2 |
-| Optimizer | AdamW |
-| Initial learning rate | 1e-3 |
-| Weight decay | 1e-4 |
-| Scheduler | ReduceLROnPlateau |
-| Gradient clipping | Maximum norm 1.0 |
-| Loss | 0.5 × BCEWithLogitsLoss + 0.5 × Dice Loss |
-| Best checkpoint | Epoch 149 |
-| Selected probability threshold | 0.10 |
-
-Augmentation is applied only to training samples. Validation and test data are not augmented. The threshold of 0.10 was selected using validation predictions and then used for the final test metrics.
-
-### Dedicated held-out segmentation results
-
-The following results belong specifically to the 831-unique-pair experiment with the 581/125/125 split.
-
-| Metric | Test result |
-|---|---:|
-| Pixel-level Dice | **97.816%** |
-| Pixel-level IoU | **95.725%** |
-| Precision | 98.231% |
-| Recall / Sensitivity | 97.404% |
-| Specificity | 99.999% |
-| Matthews Correlation Coefficient | 97.815% |
-| Balanced accuracy | 98.701% |
-| Mean image-wise Dice | **97.004%** |
-| Median image-wise Dice | 97.722% |
-| Mean image-wise IoU | 94.356% |
-| Mean HD95 | 0.956 pixels |
-| Mean ASSD | 0.169 pixels |
-
-Pixel-level aggregate scores and image-wise averages are different summaries. Pixel-level metrics pool foreground/background decisions over the evaluated pixels; image-wise Dice first computes a score for each image and then averages across images. They should not be treated as interchangeable.
-
-### Separate checkpoint evaluation — do not conflate protocols
-
-A second notebook in the comprehensive prediction report loads a Modified U-Net checkpoint and evaluates **838 matched KSSD2025 pairs**. That notebook does not provide a split manifest and explicitly does not establish that those 838 pairs form an untouched held-out test set.
-
-Its reported mean per-image metrics are:
-
-| Metric | 838-pair evaluation |
-|---|---:|
-| Mean per-image Dice | 96.7469% |
-| Mean per-image IoU | 93.8902% |
-| Mean per-image Precision | 97.7675% |
-| Mean per-image Recall | 96.0002% |
-
-These are a separate inference/evaluation result. They are **not** the held-out test metrics in the dedicated segmentation report and must not be presented as such.
-
-## Datasets
-
-The experiments refer to the following public Kaggle dataset locations:
-
-1. **Classification:** [CT Kidney Dataset — Normal, Cyst, Tumor and Stone](https://www.kaggle.com/datasets/hadighahroudi/ct-kidney-dataset-normal-cyst-tumor-and-stone)
-2. **Segmentation:** [KSSD2025 — Kidney Stone Segmentation Dataset](https://www.kaggle.com/datasets/murillobouzon/kssd2025-kidney-stone-segmentation-dataset)
-3. **Stone-only folder check:** [CT Kidney Dataset location](https://www.kaggle.com/datasets/nazmul0087/ct-kidney-dataset-normal-cyst-tumor-and-stone)
-
-Dataset access, licensing, provenance, label quality, and permitted use should be checked on the original dataset pages. The repository does not redistribute the datasets.
-
-## Understanding the Metrics
-
-### Classification
-
-- **Accuracy:** Fraction of all images classified correctly. It can hide poor performance on minority classes.
-- **Macro precision / recall / F1:** Calculate a metric for each class and average classes equally. Macro-F1 is useful when class counts differ.
-- **Class-specific recall:** Measures how many examples of a particular class were detected. Stone recall is especially important to inspect in this experiment because 17 Stone examples were missed.
-- **Confusion matrix:** Shows which true classes are predicted as which labels.
-- **ROC-AUC / Average Precision:** Summarize one-vs-rest ranking performance; they do not by themselves establish a useful clinical operating threshold.
-
-### Segmentation
-
-- **Dice:** Overlap between predicted and ground-truth foreground masks.
-- **IoU:** Intersection divided by union.
-- **Precision:** Fraction of predicted foreground pixels that are true foreground.
-- **Recall / Sensitivity:** Fraction of ground-truth foreground pixels recovered.
-- **HD95:** 95th-percentile Hausdorff boundary distance, reported in pixels.
-- **ASSD:** Average symmetric surface distance, reported in pixels.
-
-Pixel-level accuracy and specificity can look exceptionally high when foreground pixels are very rare. Dice, IoU, recall, and boundary distances provide additional information about the target region.
-
-## Repository Structure
-
-The following tree reflects the repository snapshot inspected for this README:
-
-```text
-kidney-stone-classification-segmentation/
-├── .dockerignore
-├── .gitignore
-├── Dockerfile
-├── README.md
-├── docker-compose.yml
-├── docs/
-│   ├── .gitkeep
-│   ├── Kidney_Stone_Prediction_Technical_Report.pdf
-│   └── Kidney_Stone_Segmentation_Report.pdf
-├── requirements.txt
-└── src/
-    ├── __init__.py
-    ├── model.py
-    └── untils.py
-```
-
-At the time of inspection, the following files are empty placeholders: `.dockerignore`, `Dockerfile`, `README.md` (this file replaces the empty README), `requirements.txt`, `src/__init__.py`, `src/model.py`, and `src/untils.py`. The `.gitkeep` file is a one-byte placeholder. The `docker-compose.yml` file contains only an empty `services:` declaration.
-
-No executed notebooks, model checkpoints, inference scripts, training scripts, configuration files, or visualization assets were present in the inspected repository tree.
-
-## Documentation
-
-The repository includes two technical reports:
-
-- [Comprehensive Classification and Segmentation Technical Report](docs/Kidney_Stone_Prediction_Technical_Report.pdf)
-- [KSSD2025 Segmentation Experiment Report](docs/Kidney_Stone_Segmentation_Report.pdf)
-
-The first report documents classification, the separate 838-pair segmentation evaluation, and the inference workflow. The second report documents the dedicated 831-pair segmentation training experiment and its held-out split.
-
-## Installation and Reproducibility
-
-The current repository snapshot does not yet provide a verified runnable installation path:
-
-- `requirements.txt` is empty, so no dependency installation command can be recommended from this repository.
-- The notebooks referenced by the reports are not included in the repository.
-- Model checkpoint files are not included.
-- `Dockerfile` is empty and `docker-compose.yml` does not define a runnable service.
-
-The following commands only clone the repository and create an isolated Python environment; they do not install project dependencies or reproduce the experiments.
-
-```bash
-git clone https://github.com/HosseinHeydari2004/kidney-stone-classification-segmentation.git
-cd kidney-stone-classification-segmentation
-
-python -m venv .venv
-```
-
-Activate the environment:
-
-**Windows PowerShell**
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-**Linux / macOS**
-```bash
-source .venv/bin/activate
-```
-
-To reproduce the reported experiments, the original executed notebooks, exact dependency versions, dataset preparation instructions, checkpoint provenance, and execution configuration must first be added. The reports indicate that the experiments were run in notebook environments, including Google Colab for the dedicated KSSD2025 segmentation experiment.
-
-## Current Implementation Status
-
-| Capability | Status in repository |
-|---|---|
-| Classification experiment | Documented in PDF report; notebook not included |
-| Segmentation experiment | Documented in PDF report; notebook not included |
-| ResNet-50 source implementation | Not present in repository |
-| Modified U-Net source implementation | Not present in repository |
-| Reusable inference API / CLI | Not present |
-| Trained model checkpoints | Not present |
-| Dependency lock / requirements | Not present |
-| Docker deployment | Not implemented |
-| Technical reports | Available under `docs/` |
-
-The reports describe executed experiments and generated artifacts in their original notebook environments. Their existence does not mean those artifacts or workflows are currently packaged in this GitHub repository.
-
-## Limitations
-
-The reported scores are experimental results on the described datasets and protocols. They do not establish clinical reliability or generalization to independent hospitals, scanners, patient populations, or acquisition protocols.
-
-Important limitations include:
-
-1. **No patient-level split guarantee:** Patient, study, and series identifiers were unavailable for the classification dataset. Similarity grouping cannot prove patient-level independence.
-2. **Potential shortcut learning:** Class-associated brightness, framing, image dimensions, or rendering patterns may correlate with folder labels. The audits identify these as risks; they do not prove that shortcut learning occurred.
-3. **Rendered image inputs:** The classification data consists of 8-bit JPEG renderings, not original DICOM pixel data. Hounsfield Units and original window/level settings are unavailable.
-4. **Class-specific errors:** The classifier missed 17 Stone samples in the held-out classification split; Stone recall was 82.65%.
-5. **Segmentation dataset size:** The dedicated segmentation experiment uses 831 unique image-mask pairs and an image-level split, not a documented patient-level split.
-6. **Separate evaluation protocols:** The 838-pair inference evaluation has no supplied split manifest and is not an independently established held-out test set.
-7. **Checkpoint provenance:** The comprehensive report's segmentation notebook loads a checkpoint whose training procedure is not included in that notebook.
-8. **No external clinical validation:** No independent multi-institutional evaluation, prospective clinical study, or expert-adjudicated clinical validation is documented.
-9. **Incomplete repository packaging:** Source code, notebooks, weights, dependencies, and executable deployment configuration are not present in the inspected repository snapshot.
-
-## Roadmap
-
-The following items are proposed improvements, not claims of existing functionality.
-
-- [ ] Add the executed classification and segmentation notebooks, with clear provenance.
-- [ ] Implement reusable model definitions and preprocessing modules in `src/`.
-- [ ] Add exact, tested dependency specifications and environment documentation.
-- [ ] Publish or document access to model checkpoints and their metadata.
-- [ ] Add reproducible dataset preparation scripts and split manifests.
-- [ ] Rebuild classification splits using patient/study identifiers when available.
-- [ ] Investigate the 17 Stone false negatives and improve Stone-class sensitivity.
-- [ ] Evaluate on independent hospitals, scanners, and patient cohorts.
-- [ ] Add Grad-CAM or other explainability methods with appropriate sanity checks.
-- [ ] Perform segmentation threshold sensitivity and lesion-size analysis.
-- [ ] Report confidence intervals and repeat experiments across multiple seeds.
-- [ ] Add automated tests for preprocessing, model loading, and inference.
-- [ ] Build a documented inference interface only after the underlying modules are implemented.
-- [ ] Add Docker support after a reproducible environment and application entry point exist.
-
-## References and Dataset Sources
-
-- Hadighahroudi et al. dataset: [CT Kidney Dataset — Normal, Cyst, Tumor and Stone](https://www.kaggle.com/datasets/hadighahroudi/ct-kidney-dataset-normal-cyst-tumor-and-stone).
-- Bouzon et al. dataset: [KSSD2025 — Kidney Stone Segmentation Dataset](https://www.kaggle.com/datasets/murillobouzon/kssd2025-kidney-stone-segmentation-dataset).
-- Additional Stone-only folder source cited in the comprehensive report: [CT Kidney Dataset](https://www.kaggle.com/datasets/nazmul0087/ct-kidney-dataset-normal-cyst-tumor-and-stone).
-- Frameworks used in the documented experiments: [PyTorch](https://pytorch.org/), [torchvision](https://pytorch.org/vision/stable/index.html), and [scikit-learn](https://scikit-learn.org/).
-
-## Medical Disclaimer
-
-This repository is an educational and experimental machine-learning project. It is **not** a clinically validated medical device, diagnostic system, or substitute for professional medical judgment. Predictions and segmentation masks must not be used to make patient-care decisions. The reported metrics are dataset- and protocol-specific and should not be interpreted as evidence of clinical effectiveness.
-
-## Author
-
-**Hossein Heydari**
-
-- GitHub: [@HosseinHeydari2004](https://github.com/HosseinHeydari2004)
-- Repository: [kidney-stone-classification-segmentation](https://github.com/HosseinHeydari2004/kidney-stone-classification-segmentation)
+Classification and segmentation are independent research models, not a validated clinical cascade. Grad-CAM is generated on demand; ordinary predictions do not require gradients.
 
 ---
 
-*This README describes the repository contents and experimental evidence available at the time it was prepared. Update the implementation-status and reproducibility sections as source code, notebooks, checkpoints, and environment files are added.*
+## 📊 Experimental results
+
+The following numbers were **reported in the original research notebooks and technical reports**, not measured from this web application. The two segmentation evaluation protocols are deliberately kept separate.
+
+### ResNet-50 classification
+
+| Metric | Held-out test |
+| :--- | ---: |
+| Accuracy | **98.89%** |
+| Balanced accuracy | 95.66% |
+| Macro-F1 | 0.9712 |
+| Weighted-F1 | 0.9885 |
+| Stone recall | 82.65% |
+| Test samples | 1,532 |
+
+Strategy B fine-tuned `layer4` and the classification head; the selected checkpoint was from epoch 11 with validation macro-F1 of 0.9884. The test set contains 98 Stone images.
+
+### Modified U-Net segmentation
+
+| Metric | Dedicated held-out test (125 pairs) | Separate evaluation (838 pairs) |
+| :--- | ---: | ---: |
+| Inference threshold | 0.10 | 0.50 |
+| Pixel Dice | **97.816%** | — |
+| Pixel IoU | **95.725%** | — |
+| Mean image Dice | 97.004% | 96.7469% |
+| Mean image IoU | 94.356% | 93.8902% |
+
+The dedicated study selected 0.10 by validation pixel-level Dice (97.57%). The 838-pair protocol lacks a supplied split manifest and is **not confirmed as independent held-out testing**. Classification grouping was based on exact duplicates and perceptual similarity candidates, not verified patient identifiers. The separate Stone-only folder check is not external multiclass validation. These studies do not establish clinical safety or patient-level generalization.
+
+## 📚 Research notebooks, datasets & reports
+
+| Task | Notebook | Technical report |
+| :--- | :--- | :--- |
+| Classification | [Jupyter notebook](notebooks/kindy-stone_classification.ipynb) | [Prediction report (PDF)](report/Kidney_Stone_Prediction_Technical_Report.pdf) |
+| Segmentation | [Jupyter notebook](notebooks/Kidney_Stone_Segmentation.ipynb) | [Segmentation report (PDF)](report/Kidney_Stone_Segmentation_Report.pdf) |
+
+### Datasets
+
+| Dataset | Samples | Train / validation / test |
+| :--- | ---: | :--- |
+| [CT Kidney Dataset: Normal, Cyst, Tumor and Stone](https://www.kaggle.com/datasets/hadighahroudi/ct-kidney-dataset-normal-cyst-tumor-and-stone) | 12,441 audited images | 9,034 / 1,875 / 1,532 |
+| [KSSD2025 Kidney Stone Segmentation Dataset](https://www.kaggle.com/datasets/murillobouzon/kssd2025-kidney-stone-segmentation-dataset) | 831 unique matched image–mask pairs | 581 / 125 / 125 |
+
+Seven exact duplicate pairs were removed from the original 838 segmentation pairs. Datasets are not bundled. For detailed training protocols, consult the linked reports.
+
+---
+
+## 🧠 Model architecture & preprocessing
+
+### Classification — ResNet-50
+
+| Property | Specification |
+| :--- | :--- |
+| Architecture | torchvision ResNet-50, Strategy B |
+| Input shape | `[1, 3, 512, 512]` |
+| Output | Four class logits → softmax |
+| Grayscale preprocessing | 8-bit conversion; 16-bit retains upper 8 bits, integer/float clips to 0–255 |
+| Resize | Aspect-preserving LANCZOS letterbox on black canvas |
+| Normalization | Checkpoint-defined mean, standard deviation, and optional autocontrast |
+| Target layer | `layer4.2` |
+
+The baseline replicates grayscale values into three channels, uses ImageNet mean `[0.485, 0.456, 0.406]` and std `[0.229, 0.224, 0.225]`, and disables autocontrast. The actual checkpoint metadata controls class ordering, preprocessing and optional `fc_dropout` (linear or dropout + linear head); the app rejects missing or invalid required metadata. No pretrained ImageNet weights are downloaded during inference. The executable notebook, rather than older inconsistent architecture descriptions, is authoritative.
+
+### Segmentation — Modified U-Net
+
+| Property | Specification |
+| :--- | :--- |
+| Input shape | `[1, 1, 512, 512]` |
+| Encoder | 16 → 32 → 64 → 128 channels |
+| Bottleneck | 256 channels |
+| Decoder | 128 → 64 → 32 → 16 channels |
+| Parameters | 1,942,289 |
+| Training loss | Combined Dice/BCE |
+| Output | Single foreground logit → sigmoid |
+| Default inference threshold | **0.10** |
+| Grad-CAM target | `dec1` |
+
+The preserved notebook-compatible implementation uses two bias-free 3×3 convolution layers with batch normalization and ReLU per block, dropout (0.05/0.10), max pooling, transposed convolution, concatenated skip connections and a 1×1 output layer. The best reported checkpoint was selected at epoch 149 (validation Dice 97.473% at threshold 0.50).
+
+Inputs are converted to single-channel grayscale, resized to 512×512 and normalized to [0,1]. Native research samples are already 512×512; other image sizes use bilinear resizing, which can stretch non-square inputs, and are explicitly flagged. Masks return to original dimensions using nearest-neighbor interpolation; heatmaps use bilinear interpolation.
+
+Coordinates are zero-based `(x,y)`; bounding boxes are end-exclusive `[x1,y1,x2,y2)`, connected regions use 8-connectivity, and areas are expressed in pixels, not millimeters. The default `SEG_THRESHOLD=0.10` is shared by ordinary inference and segmentation Grad-CAM. No upload or test-set recalibration is performed. Neither model uses inference-time training augmentation.
+
+## 🔍 Explainable AI
+
+Grad-CAM uses the original implementation in `src/explainability/`, including activation hooks, `torch.autograd.grad`, per-module state restoration and optional explicit target-mask support through the Python research API.
+
+- **Classification:** visualize the predicted class logit or select another class; remove letterbox padding before restoring original image dimensions.
+- **Segmentation:** average foreground logits over predicted positive pixels at the active threshold. For an empty prediction, use the top 5% of logits as a fallback objective, report `used_fallback`, and leave the binary mask empty.
+- **Visualization:** ReLU and min-max normalization, with a zero map for constant CAM, grayscale and colored activation maps, original-size overlays, and structured metadata.
+- **Validation:** reject nonfinite tensors and inappropriate target layers or gradient contexts. Parameter gradients are not accumulated.
+
+For aligned original images and CAMs, the offline export method is `AnalysisService.export_figure(gray, cam, output_path, mask)`. The web API does not write figures to disk.
+
+> [!WARNING]
+> Grad-CAM is a qualitative interpretability tool, not causal evidence or verified stone localization. A bright heatmap region is not diagnostic confirmation, and a fallback heatmap is not a positive segmentation.
+
+---
+
+## 📁 Repository structure
+
+```text
+Kidney_Stone/
+├── notebooks/                     Original research notebooks
+├── report/                        Technical reports (PDF)
+├── models/                        Original weights (add manually)
+├── src/
+│   ├── api/                       FastAPI routes and schemas
+│   ├── explainability/            Grad-CAM and visualization
+│   ├── inference/                 Prediction and postprocessing
+│   ├── models/                    Checkpoint-compatible architectures
+│   ├── preprocessing/             Deterministic image processing
+│   ├── services/                  Model registry and analysis service
+│   ├── config.py
+│   ├── model.py
+│   ├── utils.py
+│   └── untils.py                   Legacy compatibility import
+├── ui/                            React + TypeScript + Vite
+├── tests/                         Unit, API and browser smoke tests
+├── demo/                          Dashboard preview
+├── Dockerfile
+├── docker-compose.yml
+├── docker-compose.gpu.yml
+├── .env.example
+├── requirements.txt
+├── DELIVERY_REPORT.md
+└── README.md
+```
+
+## 🚀 Installation & quick start
+
+### 1 · Prerequisites
+
+- Python 3.12 recommended
+- NVIDIA driver compatible with CUDA 12.4 for GPU execution (e.g. RTX 4060 Laptop GPU)
+- Node.js 22+ for frontend development/rebuild
+- Optional: Docker Engine/Desktop and Compose V2
+
+The recorded test environment used CPU PyTorch 2.6.0 / torchvision 0.21.0. CUDA and MPS are supported by the implementation but have not yet been exercised in that environment.
+
+### 2 · Prepare the original weights
+
+Place trusted original training artifacts in the project-root `models/` directory.
+
+```text
+models/
+├── best_model_final.pt
+└── best_modified_unet_kssd2025.pth
+```
+
+Both checkpoints are required to use both models. The registry loads them lazily with `torch.load(..., weights_only=True)`, CPU mapping and strict `model_state_dict` validation. The classifier requires its original metadata; the segmentation notebook saves `architecture="ModifiedUNet"`, epoch and model-selection metric. The health endpoint distinguishes missing, not_loaded, loaded and error states.
+
+### 3 · Create a Python environment
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+For macOS/Linux:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 4 · Install dependencies
+
+Choose **one** PyTorch installation option:
+
+<details open>
+<summary><b>🟢 NVIDIA GPU — CUDA 12.4</b></summary>
+
+```powershell
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+pip install -r requirements.txt
+```
+
+Verify CUDA recognition:
+
+```powershell
+python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA unavailable')"
+```
+
+</details>
+
+<details>
+<summary><b>🔵 CPU only</b></summary>
+
+```bash
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+</details>
+
+<details>
+<summary><b>🍎 Apple Silicon / macOS</b></summary>
+
+Install compatible macOS wheels of the pinned PyTorch and torchvision versions from PyPI, then install `requirements.txt`. Use `DEVICE=mps` where supported, or CPU otherwise. MPS remains unverified here.
+
+</details>
+
+### 5 · Run the application
+
+**Windows PowerShell — GPU**
+
+```powershell
+$env:DEVICE="cuda"
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
+
+For CPU, set `$env:DEVICE="cpu"`. On Linux/macOS, prefix the command with `DEVICE=cpu`, `DEVICE=cuda` or `DEVICE=mps` as applicable. The default `DEVICE=auto` chooses CUDA, MPS, then CPU.
+
+| Service | Local address |
+| :--- | :--- |
+| 🖥️ Dashboard | [http://127.0.0.1:8000](http://127.0.0.1:8000) |
+| 📖 Swagger UI | [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
+| ❤️ Health check | [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health) |
+
+The delivered archive includes the built frontend. If working from source without `ui/dist/`, build the frontend before starting the API:
+
+```bash
+cd ui
+npm ci
+npm run build
+cd ..
+```
+
+For live frontend development, run the API in a separate terminal and use:
+
+```bash
+cd ui
+npm ci
+npm run dev
+```
+
+The Vite development server is available at [http://127.0.0.1:5173](http://127.0.0.1:5173) and proxies API requests to port 8000.
+
+Supported inputs are de-identified JPEG, PNG, BMP and first-frame TIFF (maximum 12 MiB and 4,194,304 pixels). Browser TIFF preview may be unavailable prior to analysis; model outputs are PNG.
+
+### Runtime configuration
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `DEVICE` | `auto` | Automatic device selection or explicit cpu/cuda/mps |
+| `SEG_THRESHOLD` | `0.10` | Segmentation probability threshold |
+| `MODEL_DIR` | `models` | Model directory |
+| `CLASSIFIER_PATH` | `models/best_model_final.pt` | Classifier checkpoint |
+| `SEGMENTER_PATH` | `models/best_modified_unet_kssd2025.pth` | Segmenter checkpoint |
+
+Use environment variables in the local shell; Docker Compose can read `.env`. Model operations are serialized by the registry to prevent interfering Grad-CAM hooks.
+
+---
+
+## 🔌 API reference
+
+| Method | Endpoint | Purpose |
+| :---: | :--- | :--- |
+| GET | `/api/health` | Runtime, device, model readiness and threshold |
+| POST | `/api/classification/predict` | Predict renal CT class and scores |
+| POST | `/api/segmentation/predict` | Generate segmentation mask and regions |
+| POST | `/api/analyze` | Run both predictions |
+| POST | `/api/explainability/classification` | Classification Grad-CAM |
+| POST | `/api/explainability/segmentation` | Segmentation Grad-CAM |
+
+Every POST accepts multipart field `file`. Classification Grad-CAM optionally accepts `target_class`, e.g. `Stone`; omit it to explain the predicted class.
+
+```bash
+curl -F "file=@sample.png" http://127.0.0.1:8000/api/analyze
+curl -F "file=@sample.png" -F "target_class=Stone" \
+  http://127.0.0.1:8000/api/explainability/classification
+curl -F "file=@sample.png" \
+  http://127.0.0.1:8000/api/explainability/segmentation
+```
+
+On Windows PowerShell, use `curl.exe` if `curl` is aliased to another command, and enter each command on a single line.
+
+Responses contain structured JSON and PNG data URLs, not stored file paths. Response schemas are in `src/api/schemas.py`. Errors include 400 (unsupported/corrupt input), 413 (upload too large), 422 (invalid or missing form), 503 (unavailable weights), and 500 (processing failure). API responses use `Cache-Control: no-store`.
+
+## 🐳 Docker deployment
+
+<details>
+<summary><b>CPU container</b></summary>
+
+```bash
+docker compose up --build
+```
+
+</details>
+
+<details>
+<summary><b>NVIDIA GPU container</b></summary>
+
+Requires a compatible NVIDIA driver, NVIDIA Container Toolkit and Docker GPU support.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+```
+
+</details>
+
+Both configurations bind to localhost:8000, mount model files read-only, build frontend and backend, and include liveness checks. Compose YAML was checked, but Docker builds and GPU container execution remain unverified.
+
+## 🧪 Testing & verification
+
+| Verification | Recorded result |
+| :--- | :--- |
+| Pytest unit and API suite | ✅ 20 passed, 0 failed |
+| Original-checkpoint integration tests | ⏭️ 2 skipped — weights absent |
+| Architecture-only 512×512 Grad-CAM smoke tests | ✅ Passed |
+| TypeScript type check and Vite production build | ✅ Passed |
+| Chromium browser smoke test | ✅ Passed |
+| Docker / CUDA / MPS execution | ⏳ Not executed in the test environment |
+
+```bash
+python -m pytest -q
+cd ui
+npm ci
+npm run typecheck
+npm run build
+```
+
+Optional browser smoke test (start the built frontend + API first):
+
+```bash
+pip install playwright
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
+
+Run browser tests from the project root. `CHROMIUM_PATH` can specify an installed compatible Chromium executable. The smoke test exercises the missing-weight failure path and uses isolated intercepted test fixtures for successful response views. No mock predictions are used in application runtime.
+
+See the [delivery report](DELIVERY_REPORT.md) for further verification details.
+
+---
+
+## 🤝 Contributors
+
+Special recognition to **[Seyede Reyhane Khorashadizade](https://github.com/Seyede-Reyhane-Khorashadizade)** for her contributions to the development of the **kidney stone segmentation** and **model interpretability (Explainable AI / Grad-CAM)** components.
+
+[![GitHub Profile](https://img.shields.io/badge/GitHub-Seyede--Reyhane--Khorashadizade-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Seyede-Reyhane-Khorashadizade)
+
+## 🛡️ Limitations & medical disclaimer
+
+- Model scores are not calibrated disease probabilities or clinical evidence.
+- The system processes 2D raster images, not DICOM studies, whole CT volumes, HU recovery or physical stone sizing.
+- No patient-level external clinical validation has been established.
+- The server does not permanently store images, results or patient records; uploaded files may be temporarily spooled and immediately closed.
+- The prototype is intended for local use. It has no production authentication, external-access hardening, encryption, or clinical audit trail. De-identify all inputs.
+- Actual trained-checkpoint compatibility, prediction quality and GPU/MPS/Docker operation require verification in the intended environment.
+
+**Never use this project as a substitute for professional medical diagnosis or deploy it clinically without appropriate validation, oversight and regulatory approval.**
+
+## 🧭 Roadmap
+
+- [ ] Verify original checkpoint hashes and strict-load compatibility.
+- [ ] Compare actual inference and Grad-CAM results against notebook reference samples.
+- [ ] Validate external patient-level cohorts, calibration and uncertainty.
+- [ ] Profile CPU and GPU latency, memory usage and throughput.
+- [ ] Verify Docker runtime, GPU deployment and accessibility.
+- [ ] Review deployment security before any wider distribution.
+
+---
+
+<div align="center">
+
+**Research-driven medical imaging · Reproducible inference · Explainable AI**
+
+💀 💀 💀
+
+</div>

@@ -169,6 +169,13 @@ def _compute_gradcam(
             "Move the input to the same device as the model before calling Grad-CAM."
         )
 
+    if torch.is_inference_mode_enabled():
+        raise RuntimeError("Grad-CAM cannot run inside inference_mode().")
+    if not any(module is target_layer for module in model.modules()):
+        raise ValueError("Target layer must belong to the supplied model.")
+    if not torch.isfinite(input_tensor).all():
+        raise ValueError("Input must contain only finite values.")
+
     captured: Dict[str, torch.Tensor] = {}
 
     def forward_hook(_module, _inputs, output):
@@ -190,8 +197,10 @@ def _compute_gradcam(
         with torch.enable_grad():
             # autograd.grad below computes only the requested activation gradient;
             # parameter .grad buffers are not accumulated or cleared.
-            output = model(input_tensor)
+            output = model(input_tensor.detach().requires_grad_(True))
             output_tensor = _extract_tensor(output, output_key=output_key)
+            if not torch.isfinite(output_tensor).all():
+                raise RuntimeError("Model produced non-finite logits.")
             if "activation" not in captured:
                 raise RuntimeError(
                     "The selected target layer was not executed during the model forward pass."
@@ -214,6 +223,9 @@ def _compute_gradcam(
                 create_graph=False,
                 allow_unused=False,
             )[0]
+
+            if not torch.isfinite(gradients).all():
+                raise RuntimeError("Grad-CAM produced non-finite gradients.")
 
             # Standard Grad-CAM: channel weights are spatially averaged gradients.
             weights = gradients.mean(dim=(2, 3), keepdim=True)

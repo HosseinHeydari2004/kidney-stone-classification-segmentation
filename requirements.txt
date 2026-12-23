@@ -1,0 +1,13 @@
+# Install the matching CPU/CUDA torch and torchvision wheels first (see README).
+torch==2.6.0
+torchvision==0.21.0
+numpy>=1.26,<3
+Pillow>=10,<14
+scipy>=1.12,<2
+matplotlib>=3.8,<4
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.8,<3
+python-multipart>=0.0.18,<1
+pytest>=8,<10
+httpx>=0.27,<1

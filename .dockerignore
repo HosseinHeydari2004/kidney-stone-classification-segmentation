@@ -125,3 +125,11 @@ docs/_build/
 Dockerfile*
 docker-compose*.yml
 .dockerignore
+# Build artifacts / research material (not needed in container)
+ui/node_modules/
+ui/dist/
+notebooks/
+report/
+demo/
+tests/
+models/

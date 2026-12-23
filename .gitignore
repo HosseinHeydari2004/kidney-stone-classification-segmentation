@@ -2,4 +2,12 @@
 *.pth
 *.pt
 *.zip
-prompt/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+ui/node_modules/
+ui/dist/
+*.ckpt
+models/
+datasets/
