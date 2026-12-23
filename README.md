@@ -412,8 +412,6 @@ python tests/browser_smoke.py
 
 Run browser tests from the project root. `CHROMIUM_PATH` can specify an installed compatible Chromium executable. The smoke test exercises the missing-weight failure path and uses isolated intercepted test fixtures for successful response views. No mock predictions are used in application runtime.
 
-See the [delivery report](DELIVERY_REPORT.md) for further verification details.
-
 ---
 
 ## 🤝 Contributors
