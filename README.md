@@ -31,15 +31,13 @@
 
 ## 🎬 Project Demo
 
-<div align="center">
 
-  <a href="./demo/Kidney_stone_demo_com.mp4">
-    <img src="./demo/screenshots/dashboard-no-checkpoints.png" width="100%" alt="Project Demo"/>
-  </a>
 
-  [![Watch Demo](https://img.shields.io/badge/▶_Watch-Project_Demo-0D9488?style=for-the-badge)](./demo/Kidney_stone_demo_com.mp4)
+https://github.com/user-attachments/assets/2f6d27ad-09cd-4e51-9bf6-fc45b18365c7
 
-</div>
+
+
+
 
 ---
 
