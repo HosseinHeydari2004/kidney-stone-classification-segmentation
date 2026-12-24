@@ -29,6 +29,18 @@
 
 ---
 
+## 🎬 Project Demo
+
+
+
+https://github.com/user-attachments/assets/2f6d27ad-09cd-4e51-9bf6-fc45b18365c7
+
+
+
+
+
+---
+
 ## 🔬 Overview
 
 A full-stack medical imaging research platform integrating the original trained-model formats, research notebooks, and deterministic preprocessing pipelines for two independent renal CT analysis tasks.
