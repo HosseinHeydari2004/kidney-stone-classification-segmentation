@@ -32,8 +32,8 @@
 ## 🎬 Project Demo
 
 <div align="center">
-  <a href=".demo/Kidney_stone_demo_com.mp4">
-    <img src="./demo/screenshots/dashboard-no-checkpoints.png" width="100%" alt="Watch Project Demo"/>
+  <a href="demo/Kidney_stone_demo_com.mp4">
+    <img src="demo/screenshots/dashboard-no-checkpoints.png" width="100%" alt="Watch Project Demo"/>
   </a>
   <p>▶ Click on the image to watch the demo</p>
 </div>
