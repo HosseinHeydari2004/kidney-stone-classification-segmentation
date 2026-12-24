@@ -29,6 +29,17 @@
 
 ---
 
+## 🎬 Project Demo
+
+<div align="center">
+  <a href=".demo/Kidney_stone_demo_com.mp4">
+    <img src="./demo/screenshots/dashboard-no-checkpoints.png" width="100%" alt="Watch Project Demo"/>
+  </a>
+  <p>▶ Click on the image to watch the demo</p>
+</div>
+
+---
+
 ## 🔬 Overview
 
 A full-stack medical imaging research platform integrating the original trained-model formats, research notebooks, and deterministic preprocessing pipelines for two independent renal CT analysis tasks.
